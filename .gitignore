@@ -40,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# QR code dei pannelli: file da stampare, non parte del sito
+/qrcode-pannelli/
