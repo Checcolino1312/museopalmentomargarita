@@ -43,3 +43,6 @@ next-env.d.ts
 
 # QR code dei pannelli: file da stampare, non parte del sito
 /qrcode-pannelli/
+
+# Prove delle voci per l'audioguida (npm run audio:genera -- --prova)
+/audio-prove/
