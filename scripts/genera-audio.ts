@@ -40,6 +40,12 @@ const ENDPOINT = 'https://api.x.ai/v1/tts';
 
 // ── Testo da leggere ─────────────────────────────────────────────────────────
 
+/** Nome del museo detto negli audio: in inglese «Museo» diventa «Museum». */
+const MUSEO: Record<Lingua, string> = {
+  it: 'Museo Palmento Margarita',
+  en: 'Palmento Margarita Museum',
+};
+
 /**
  * «Museo Palmento Margarita. Pannello 2: Pompa manuale.» Nei pannelli senza
  * titolo d'area si dice solo il numero, poi si parte dal primo titoletto.
@@ -47,13 +53,14 @@ const ENDPOINT = 'https://api.x.ai/v1/tts';
 function apertura(p: Pannello, lingua: Lingua): string {
   const nome = nomePannello(p.n, lingua);
   const titolo = p.titolo?.[lingua];
-  return `Museo Palmento Margarita. ${titolo ? `${nome}: ${titolo}` : nome}.`;
+  return `${MUSEO[lingua]}. ${titolo ? `${nome}: ${titolo}` : nome}.`;
 }
 
 /**
  * Adatta un testo scritto alla lettura:
  * - via le virgolette «», che la documentazione non dice come vengano lette;
  * - apostrofo tipografico → dritto, l'unico ammesso nelle chiavi di `replace`;
+ * - in inglese «Museo Palmento Margarita» → «Palmento Margarita Museum»;
  * - trattini e accenti tolti dalle parole che in `PRONUNCIA` sono scritte
  *   senza, perché le chiavi non ammettono trattini.
  */
@@ -62,6 +69,8 @@ function testoParlato(testo: string, lingua: Lingua): string {
   t = t.replace(/\b(dame|porte)-(jeanne|enfant)\b/gi, '$1 $2');
   if (lingua === 'en') {
     t = t.replace(/Stricatùru/g, 'Stricaturu').replace(/Lavatùru/g, 'Lavaturu');
+    // Il testo scritto tiene il nome italiano; a voce si dice in inglese.
+    t = t.replace(/Museo Palmento Margarita/g, MUSEO.en);
   }
   return t;
 }
