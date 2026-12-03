@@ -19,7 +19,11 @@ export type Pannello = {
   n: number;
   /** «panel-1»: l'indirizzo della pagina. */
   slug: string;
-  titolo: Record<Lingua, string>;
+  /**
+   * Titolo della pagina, solo per i pannelli dedicati a un oggetto. I pannelli
+   * con più oggetti non hanno titolo d'area: il testo parte dal primo titoletto.
+   */
+  titolo: Record<Lingua, string> | null;
   /** Nome dei file del QR code, senza estensione. */
   qr: string;
   sezioni: Record<Lingua, Sezione[]>;
@@ -28,22 +32,18 @@ export type Pannello = {
 export const LINGUE: Lingua[] = ['it', 'en'];
 
 /**
- * Titoli delle pagine, scritti a mano a partire dai nomi dei file dei QR code:
- * nel CSV non c'è una colonna apposita.
+ * Titoli delle pagine dei pannelli dedicati a un solo oggetto, scritti a mano:
+ * nel CSV non c'è una colonna apposita. Gli altri pannelli (1, 5, 6, 11, 12,
+ * 13…) per scelta non hanno titolo d'area.
  */
 const TITOLI: Record<number, Record<Lingua, string>> = {
-  1: { it: 'Dal palmento al museo', en: 'From the palmento to the museum' },
   2: { it: 'Pompa manuale', en: 'Hand pump' },
   3: { it: 'Capasone', en: 'Capasone' },
   4: { it: 'La Cantina Carissimo', en: 'The Cantina Carissimo' },
-  5: { it: 'L’antica arte dell’olio', en: 'The ancient art of olive oil' },
-  6: { it: 'Attrezzi e strumenti', en: 'Tools and implements' },
   7: { it: 'Trinciaforaggio', en: 'Chaff cutter' },
   8: { it: 'Pompa trasportabile per acqua sorgiva', en: 'Portable spring-water pump' },
   9: { it: 'Damigiane', en: 'Demijohns' },
   10: { it: 'La botte', en: 'The barrel' },
-  11: { it: 'Vita quotidiana', en: 'Everyday life' },
-  12: { it: 'Vita signorile', en: 'Life of the gentry' },
 };
 
 const FILE_CSV = path.join(process.cwd(), 'content', 'audioguida.csv');
@@ -116,19 +116,21 @@ export function getPannelli(): Pannello[] {
     const match = /^panel-(\d+)$/.exec(pagina.trim());
     if (!match) throw new Error(`audioguida.csv: pagina non valida «${pagina}»`);
     const n = Number(match[1]);
-    const titolo = TITOLI[n];
-    if (!titolo) throw new Error(`audioguida.csv: manca il titolo del pannello ${n}`);
-
     return {
       n,
       slug: `panel-${n}`,
-      titolo,
+      titolo: TITOLI[n] ?? null,
       qr: qr.trim(),
       sezioni: { it: dividiSezioni(it), en: dividiSezioni(en) },
     };
   });
 
   return cache;
+}
+
+/** «Pannello 3» / «Panel 3»: in testa alla pagina quando manca un titolo. */
+export function nomePannello(n: number, lingua: Lingua): string {
+  return lingua === 'it' ? `Pannello ${n}` : `Panel ${n}`;
 }
 
 export function getPannello(slug: string): Pannello | undefined {

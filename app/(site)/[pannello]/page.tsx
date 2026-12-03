@@ -1,7 +1,14 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import AudioGuida from '@/components/AudioGuida';
-import { audioSrc, getPannelli, getPannello, LINGUE, type Lingua } from '@/lib/audioguida';
+import {
+  audioSrc,
+  getPannelli,
+  getPannello,
+  LINGUE,
+  nomePannello,
+  type Lingua,
+} from '@/lib/audioguida';
 
 /**
  * Audioguida dei pannelli del museo: /panel-1 … /panel-N, una pagina per
@@ -23,7 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const pannello = getPannello((await params).pannello);
   if (!pannello) return {};
   return {
-    title: `${pannello.titolo.it} — Audioguida — Museo Palmento Margarita`,
+    title: `${pannello.titolo?.it ?? nomePannello(pannello.n, 'it')} — Audioguida — Museo Palmento Margarita`,
     // Pagine pensate per chi è nel museo davanti al pannello.
     robots: { index: false },
   };
@@ -41,12 +48,15 @@ export default async function PannelloPage({ params }: Props) {
     <>
       <section className="pannello-hero">
         <div className="container">
+          {/* I pannelli con più oggetti non hanno titolo d'area: lì il titolo
+              della pagina è semplicemente «Audioguida». */}
           <p className="pannello-label">
-            Pannello {pannello.n} di {totale} · Audioguida
+            Pannello {pannello.n} di {totale}
+            {pannello.titolo && ' · Audioguida'}
           </p>
-          <h1>{pannello.titolo.it}</h1>
+          <h1>{pannello.titolo?.it ?? 'Audioguida'}</h1>
           <p className="pannello-en" lang="en">
-            {pannello.titolo.en}
+            {pannello.titolo?.en ?? 'Audio guide'}
           </p>
         </div>
       </section>
@@ -69,7 +79,7 @@ export default async function PannelloPage({ params }: Props) {
                 <AudioGuida
                   lingua={lingua}
                   src={audioSrc(pannello.n, lingua)}
-                  titolo={pannello.titolo[lingua]}
+                  titolo={pannello.titolo?.[lingua] ?? nomePannello(pannello.n, lingua)}
                   titoloId={titoloId}
                 />
 

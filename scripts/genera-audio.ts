@@ -16,7 +16,7 @@
  */
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { getPannelli, LINGUE, type Lingua, type Pannello } from '../lib/audioguida';
+import { getPannelli, LINGUE, nomePannello, type Lingua, type Pannello } from '../lib/audioguida';
 import { PRONUNCIA } from '../lib/audioguida-pronuncia';
 
 // ── Impostazioni ─────────────────────────────────────────────────────────────
@@ -40,10 +40,15 @@ const ENDPOINT = 'https://api.x.ai/v1/tts';
 
 // ── Testo da leggere ─────────────────────────────────────────────────────────
 
-const APERTURA: Record<Lingua, (p: Pannello) => string> = {
-  it: (p) => `Museo Palmento Margarita. Pannello ${p.n}: ${p.titolo.it}.`,
-  en: (p) => `Museo Palmento Margarita. Panel ${p.n}: ${p.titolo.en}.`,
-};
+/**
+ * «Museo Palmento Margarita. Pannello 2: Pompa manuale.» Nei pannelli senza
+ * titolo d'area si dice solo il numero, poi si parte dal primo titoletto.
+ */
+function apertura(p: Pannello, lingua: Lingua): string {
+  const nome = nomePannello(p.n, lingua);
+  const titolo = p.titolo?.[lingua];
+  return `Museo Palmento Margarita. ${titolo ? `${nome}: ${titolo}` : nome}.`;
+}
 
 /**
  * Adatta un testo scritto alla lettura:
@@ -89,7 +94,7 @@ export function componiLettura(p: Pannello, lingua: Lingua): string {
     return `${detto} [pause]\n${paragrafo}`;
   });
 
-  return [APERTURA[lingua](p), ...corpo].join('\n\n[long-pause]\n\n');
+  return [apertura(p, lingua), ...corpo].join('\n\n[long-pause]\n\n');
 }
 
 // ── Chiamata a xAI ───────────────────────────────────────────────────────────
